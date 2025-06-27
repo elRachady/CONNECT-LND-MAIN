@@ -13,6 +13,9 @@ dotenv.config();
 // Create an Express application
 const app = express();
 
+const path = require('path');
+app.use(express.static(path.join(__dirname, 'public')));
+
 // --- 2. MIDDLEWARE CONFIGURATION ---
 app.use(cors());
 app.use(express.json());
@@ -118,7 +121,7 @@ app.post('/api/invoice', async (req, res) => {
 
         const invoice = await createInvoice({
             lnd: req.lnd,
-            sats,
+            tokens: sats,
             description: description || '',
         });
 

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test API LND</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      max-width: 700px;
+      margin: auto;
+    }
+    button {
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+    }
+    .response {
+      white-space: pre-wrap;
+      background: #f0f0f0;
+      padding: 10px;
+      margin-top: 10px;
+      border-left: 3px solid #888;
+    }
+  </style>
+</head>
+<body>
+  <h1>💡 Test API Lightning Node</h1>
+
+  <h2>1. Info du nœud</h2>
+  <button onclick="getInfo()">GET /api/getinfo</button>
+  <div class="response" id="info"></div>
+
+  <h2>2. Voir solde</h2>
+  <button onclick="getBalance()">GET /api/balance</button>
+  <div class="response" id="balance"></div>
+
+  <h2>3. Créer une facture</h2>
+  <label>Sats :</label>
+  <input type="number" id="sats" placeholder="ex: 1000">
+  <label>Description :</label>
+  <input type="text" id="desc" placeholder="ex: paiement test">
+  <button onclick="createInvoice()">POST /api/invoice</button>
+  <div class="response" id="invoice"></div>
+
+  <h2>4. Lister les factures</h2>
+  <button onclick="listInvoices()">GET /api/invoices</button>
+  <div class="response" id="invoices"></div>
+
+  <h2>5. Payer une facture</h2>
+  <label>BOLT11 Request :</label>
+  <textarea id="payRequest" placeholder="lnbc1..."></textarea>
+  <button onclick="payInvoice()">POST /api/pay</button>
+  <div class="response" id="payment"></div>
+
+  <script>
+    const api = '/api';
+
+    function showResponse(id, data) {
+      document.getElementById(id).innerText = JSON.stringify(data, null, 2);
+    }
+
+    async function getInfo() {
+      const res = await fetch(`${api}/getinfo`);
+      const data = await res.json();
+      showResponse('info', data);
+    }
+
+    async function getBalance() {
+      const res = await fetch(`${api}/balance`);
+      const data = await res.json();
+      showResponse('balance', data);
+    }
+
+    async function createInvoice() {
+      const sats = parseInt(document.getElementById('sats').value);
+      const desc = document.getElementById('desc').value;
+      const res = await fetch(`${api}/invoice`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ sats, description: desc })
+      });
+      const data = await res.json();
+      showResponse('invoice', data);
+    }
+
+    async function listInvoices() {
+      const res = await fetch(`${api}/invoices`);
+      const data = await res.json();
+      showResponse('invoices', data);
+    }
+
+    async function payInvoice() {
+      const request = document.getElementById('payRequest').value;
+      const res = await fetch(`${api}/pay`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ request })
+      });
+      const data = await res.json();
+      showResponse('payment', data);
+    }
+  </script>
+</body>
+</html>
